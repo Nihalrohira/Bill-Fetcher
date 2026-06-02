@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mahavitaran Bill Fetcher | Pure Light Utility</title>
+  <meta name="description" content="Generate direct PDF download links for Mahavitaran electricity bills using client-side BigInt hexadecimal conversion. Light-theme utility.">
+  
+  <!-- Custom Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Tailwind CSS v4.0 Official Browser Script -->
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-white text-gray-900 flex flex-col min-h-screen">
+
+  <!-- Hidden Anchor Link for Bypassing Pop-up Blockers programmatically -->
+  <a id="hiddenRedirectLink" class="hidden" target="_blank" rel="noopener noreferrer"></a>
+
+  <!-- Header Navigation -->
+  <header class="w-full max-w-6xl mx-auto px-4 py-8 border-b border-gray-100 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <!-- High Contrast Bright Blue Lightning Icon -->
+      <div class="p-2.5 bg-blue-50 rounded-xl border border-blue-100 text-blue-600">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-gray-900">
+          Mahavitaran Bill Fetcher
+        </h1>
+        <p class="text-sm text-gray-500 font-medium">Download your electricity bill PDF</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Dashboard -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      
+      <!-- Left Column: Generator Form (Takes 2/3 space on desktop) -->
+      <div class="lg:col-span-2">
+        <div class="premium-card rounded-2xl p-6 md:p-8">
+          
+          <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Direct URL PDF Generator
+          </h2>
+
+          <div class="space-y-6">
+            
+            <!-- Input 1: Consumer Number -->
+            <div>
+              <label for="consumerNumber" class="block text-sm font-bold text-gray-700 mb-2">
+                Consumer Number <span class="text-red-500">*</span>
+              </label>
+              <input 
+                type="text" 
+                id="consumerNumber" 
+                name="consumerNumber" 
+                placeholder="12-digit number" 
+                autocomplete="off"
+                class="w-full px-4 py-3 bg-white border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none rounded-lg text-gray-950 placeholder-gray-400 font-mono tracking-wider text-lg"
+              />
+              <p class="text-xs text-gray-400 mt-1.5">
+                Found on your printed bill statement (e.g. 160250760547). Max 12 digits.
+              </p>
+            </div>
+
+            <!-- Input 2: BU & Date Dropdowns (3-column layout) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              
+              <!-- Billing Unit (BU) -->
+              <div>
+                <label for="billingUnit" class="block text-sm font-bold text-gray-700 mb-2">
+                  Billing Unit (BU) <span class="text-red-500">*</span>
+                </label>
+                <input 
+                  type="text" 
+                  id="billingUnit" 
+                  name="billingUnit" 
+                  placeholder="4-digit number" 
+                  autocomplete="off"
+                  class="w-full px-4 py-3 bg-white border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none rounded-lg text-gray-950 placeholder-gray-400 font-mono tracking-wider text-lg"
+                />
+                <p class="text-xs text-gray-400 mt-1.5">
+                  BU code (e.g. 4610). Max 4 digits.
+                </p>
+              </div>
+
+              <!-- Year Dropdown (Appears BEFORE Month) -->
+              <div>
+                <label for="billYear" class="block text-sm font-bold text-gray-700 mb-2">
+                  Year <span class="text-red-500">*</span>
+                </label>
+                <div class="relative">
+                  <select 
+                    id="billYear" 
+                    name="billYear"
+                    class="w-full px-4 py-3 bg-white border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none rounded-lg text-gray-950 placeholder-gray-400 text-lg appearance-none cursor-pointer"
+                    style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23475569%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><polyline points=%226 9 12 15 18 9%22></polyline></svg>'); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;"
+                  >
+                    <option value="" disabled selected>Choose Year</option>
+                    <!-- JavaScript will dynamically populate years starting from current year down to 10 years ago, and a final "Enter Older Year..." option -->
+                  </select>
+                </div>
+                
+                <!-- Custom Year Reveal Input Container (Hidden by default) -->
+                <div id="customYearContainer" class="hidden mt-3">
+                  <input 
+                    type="number" 
+                    id="customYear" 
+                    placeholder="e.g. 2012"
+                    min="1000"
+                    max="9999"
+                    class="w-full px-4 py-2.5 bg-white border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none rounded-lg text-gray-950 placeholder-gray-400 font-mono text-base"
+                  />
+                </div>
+                <p class="text-xs text-gray-400 mt-1.5">
+                  Billing cycle year.
+                </p>
+              </div>
+
+              <!-- Month Dropdown (Appears AFTER Year) -->
+              <div>
+                <label for="billMonth" class="block text-sm font-bold text-gray-700 mb-2">
+                  Month <span class="text-red-500">*</span>
+                </label>
+                <div class="relative">
+                  <select 
+                    id="billMonth" 
+                    name="billMonth"
+                    class="w-full px-4 py-3 bg-white border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none rounded-lg text-gray-950 placeholder-gray-400 text-lg appearance-none cursor-pointer"
+                    style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23475569%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><polyline points=%226 9 12 15 18 9%22></polyline></svg>'); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;"
+                  >
+                    <option value="" disabled selected>Choose Month</option>
+                    <!-- JavaScript will dynamically populate months based on selected year -->
+                  </select>
+                </div>
+                <p class="text-xs text-gray-400 mt-1.5">
+                  Billing cycle month.
+                </p>
+              </div>
+
+            </div>
+
+            <!-- Save Profile Sub-Panel -->
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
+                </svg>
+                Save This Connection Profile
+              </h3>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <input 
+                  type="text" 
+                  id="saveProfileName" 
+                  placeholder="Profile Name (e.g. Home, Shop)" 
+                  class="flex-1 px-4 py-2.5 bg-white border border-gray-300 focus:border-blue-500 focus:outline-none rounded-lg text-sm text-gray-900 placeholder-gray-400"
+                />
+                <button 
+                  id="saveProfileBtn"
+                  class="px-6 py-2.5 bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-700 font-bold rounded-lg text-sm transition-all duration-200 shrink-0 btn-active shadow-sm"
+                >
+                  Save Profile
+                </button>
+              </div>
+            </div>
+
+            <!-- Validation Error Block (MUST appear directly above button) -->
+            <div id="validationError" class="hidden text-red-600 font-bold text-sm bg-red-50 border border-red-200 rounded-lg p-3.5 animate-pulse">
+              Please fill out all fields correctly.
+            </div>
+
+            <!-- Action Button (STRICT: Always clickable, massive blue) -->
+            <button 
+              id="generateBtn" 
+              class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-xl text-lg tracking-wider transition-all duration-200 shadow-md hover:shadow-lg transform active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+              </svg>
+              GENERATE AND OPEN PDF
+            </button>
+
+          </div>
+
+          <!-- Output Display (Shown below the button) -->
+          <div id="successCard" class="hidden mt-6 p-5 rounded-xl border border-gray-200 bg-gray-50">
+            <h3 class="font-bold text-gray-950 text-sm md:text-base mb-1.5">
+              Direct PDF Link Generated!
+            </h3>
+            <p class="text-xs text-gray-500 mb-3.5 leading-relaxed">
+              We programmatically triggered a new tab to load your bill. If your browser blocked it, click the manual button below.
+            </p>
+
+            <div class="space-y-3">
+              <!-- Raw Text display -->
+              <div class="px-4 py-3 bg-white border border-gray-200 text-blue-600 text-xs font-mono font-bold break-all rounded-lg select-all flex items-center justify-between gap-2 shadow-inner">
+                <span id="generatedUrlText" class="truncate">https://billpdf.mahadiscom.in/BD?k=...</span>
+              </div>
+
+              <!-- Backup Manual Link Button -->
+              <a 
+                id="manualUrlLink"
+                href="#" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                class="w-full px-4 py-3 bg-gray-900 hover:bg-gray-800 text-white text-center font-bold text-sm rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 shadow-sm"
+              >
+                <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                </svg>
+                OPEN PDF LINK MANUALLY
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Right Column: Saved Profiles list (1/3 space on desktop) -->
+      <div class="lg:col-span-1">
+        <div class="premium-card rounded-2xl p-6 h-full flex flex-col">
+          
+          <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-4 shrink-0">
+            <h2 class="font-bold text-lg text-gray-900 flex items-center gap-2">
+              <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"></path>
+              </svg>
+              Saved Profiles
+            </h2>
+            <span id="savedCount" class="bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-full font-mono">0</span>
+          </div>
+
+          <!-- Saved Profiles container -->
+          <div id="savedAccountsList" class="flex-grow overflow-y-auto space-y-3 pr-1 max-h-[350px] lg:max-h-none">
+            <!-- Items loaded programmatically -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="noAccountsPlaceholder" class="flex-grow flex flex-col items-center justify-center py-10 px-4 text-center">
+            <div class="p-3.5 bg-gray-50 rounded-full border border-gray-100 mb-3 text-gray-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+              </svg>
+            </div>
+            <h3 class="text-sm font-bold text-gray-800">No profiles saved</h3>
+            <p class="text-xs text-gray-400 mt-1 max-w-[200px] leading-relaxed">
+              Fill out the form and enter a label in the Save Connection box to store it here for 1-click filling!
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full text-center py-6 border-t border-gray-100 mt-auto bg-gray-50">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-2">
+      <p>© 2026 Mahavitaran Bill Fetcher. Strict Light Mode.</p>
+      <p>Secure client-side <code class="bg-gray-200 px-1 py-0.5 rounded text-blue-600 font-mono font-bold">BigInt</code> hex logic.</p>
+    </div>
+  </footer>
+
+  <!-- Script Logic -->
+  <script src="app.js" defer></script>
+</body>
+</html>
